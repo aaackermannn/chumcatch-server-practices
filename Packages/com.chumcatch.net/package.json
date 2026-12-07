@@ -1,0 +1,10 @@
+{
+  "name": "com.chumcatch.net",
+  "version": "0.1.0",
+  "displayName": "Chum Catch Net",
+  "description": "Engine-independent real-time networking for Chum Catch: the UDP packet format, the catcher's movement step shared by client and server, client-side prediction with server reconciliation, and a network emulator. Compiled by Unity and by the .NET server from the same sources.",
+  "unity": "6000.5",
+  "author": {
+    "name": "Chum Catch"
+  }
+}

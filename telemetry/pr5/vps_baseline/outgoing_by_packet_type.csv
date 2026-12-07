@@ -1,0 +1,5 @@
+type,packets_per_s,kbps,avg_size_bytes,share_pct
+World,320.1,300.1,960,89.2
+State,160.1,35.5,227,10.6
+Roster,7.9,0.7,90,0.2
+Total,488.1,336.3,,

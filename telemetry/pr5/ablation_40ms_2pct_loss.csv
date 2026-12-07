@@ -1,0 +1,17 @@
+flags,flags_name,players,measured_s,warmup_s,lag_ms_each_way,loss_pct_each_way,world_seed,world_kbps_per_player,world_vs_baseline_pct,all_packets_kbps_per_player,updates_per_s_per_player,error_mean_m,error_p95_m,coverage_pct,objects_compared_per_s,server_ms_per_tick
+none,None (baseline),8,20,3,40,2,20261206,37.50,100,42.04,1600,0.11,0.36,100,12832,0.519
+only_relevancy,Relevancy,8,20,3,40,2,20261206,6.68,18,9.35,263,0.11,0.36,100,2106,0.067
+only_dormancy,Dormancy,8,20,3,40,2,20261206,22.39,60,26.93,962,0.11,0.36,100,7717,0.155
+only_delta,Delta,8,20,3,40,2,20261206,10.62,28,15.16,760,0.11,0.36,100,12832,0.113
+only_quantize,Quantize,8,20,3,40,2,20261206,21.09,56,24.26,1600,0.11,0.36,100,12832,0.194
+only_rates,Rates,8,20,3,40,2,20261206,4.22,11,8.76,164,0.11,0.37,100,1317,0.080
+only_viewcone,ViewCone,8,20,3,40,2,20261206,16.14,43,20.68,680,0.12,0.40,100,5454,0.099
+only_extrapolation,Extrapolation,8,20,3,40,2,20261206,22.18,59,26.72,1600,0.12,0.40,100,12832,0.121
+all_minus_relevancy,All − Relevancy,8,20,3,40,2,20261206,0.32,1,3.49,13,0.16,0.47,100,407,0.034
+all_minus_dormancy,All − Dormancy,8,20,3,40,2,20261206,0.13,0,2.41,3,0.16,0.47,100,178,0.065
+all_minus_delta,All − Delta,8,20,3,40,2,20261206,0.57,2,2.86,18,0.16,0.47,100,147,0.063
+all_minus_quantize,All − Quantize,8,20,3,40,2,20261206,0.16,0,2.83,3,0.16,0.49,100,147,0.076
+all_minus_rates,All − Rates,8,20,3,40,2,20261206,0.14,0,2.42,3,0.14,0.41,100,718,0.063
+all_minus_viewcone,All − ViewCone,8,20,3,40,2,20261206,0.20,1,2.49,5,0.13,0.42,100,231,0.059
+all_minus_extrapolation,All − Extrapolation,8,20,3,40,2,20261206,0.49,1,2.77,15,0.14,0.41,100,147,0.068
+all,All,8,20,3,40,2,20261206,0.13,0,2.42,3,0.16,0.47,100,147,0.063

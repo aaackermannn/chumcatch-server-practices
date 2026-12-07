@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Packages/com.chumcatch.net/Runtime against Unity's API level and language version (.NET Standard 2.1, C# 9),
+       so what builds for the server builds in the game too. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>ChumCatch.Net</AssemblyName>
+    <RootNamespace>ChumCatch.Net</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(NetPackageDir)Runtime\**\*.cs" />
+  </ItemGroup>
+</Project>

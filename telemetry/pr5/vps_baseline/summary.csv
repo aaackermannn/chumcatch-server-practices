@@ -1,0 +1,17 @@
+metric,value
+duration_s,60.0
+send_ticks,1201
+send_ticks_per_s,20.0
+chums,48
+altars,24
+craters,8
+world_seed,20261206
+players,8
+send_rate_per_s,20
+generated_utc,2026-12-06 20:00
+objects_compared_per_s,12805
+skipped_dormant_per_s,0
+replication_ms_per_tick_all_players,0.557
+replication_ms_max_one_player,24.591
+gone_updates_per_s,0.0
+ip_udp_overhead_bytes_per_datagram,28

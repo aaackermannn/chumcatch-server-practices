@@ -1,0 +1,10 @@
+<Project>
+  <!-- Real-time server of Chum Catch. The networking shared with the Unity client lives in
+       Packages/com.chumcatch.net and is compiled here from the same sources (src/ChumCatch.Net). -->
+  <PropertyGroup>
+    <NetPackageDir>$(MSBuildThisFileDirectory)..\Packages\com.chumcatch.net\</NetPackageDir>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

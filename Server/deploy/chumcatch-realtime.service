@@ -1,0 +1,32 @@
+# The real-time room of Chum Catch (UDP 9000). Installed by deploy.sh to /etc/systemd/system/.
+[Unit]
+Description=Chum Catch real-time server (UDP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=chumcatch
+Group=chumcatch
+WorkingDirectory=/opt/chumcatch/realtime
+EnvironmentFile=-/etc/chumcatch/realtime.env
+# The server's long-term key (clients pin its public half) lives in /var/lib/chumcatch, readable by the service only.
+StateDirectory=chumcatch
+StateDirectoryMode=0700
+ExecStart=/opt/chumcatch/realtime/chumcatch-realtime --identity /var/lib/chumcatch/identity.key $REALTIME_ARGS
+Restart=always
+RestartSec=2
+# Small VPS: keep the runtime lean and the process boxed in.
+Environment=DOTNET_gcServer=0
+Environment=DOTNET_GCHeapHardLimit=0x10000000
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target
