@@ -1,0 +1,16 @@
+run,direction,packet_type,packets,udp_payload_bytes,min_bytes,max_bytes
+before,to_server,HELLO,1,35,35,35
+before,to_client,WELCOME,1,96,96,96
+before,to_client,ROSTER,3,57,19,19
+before,to_client,STATE,59,3894,66,66
+before,to_server,MOVEMENT,88,3898,33,47
+before,to_client,WORLD,10,279,21,77
+before,to_server,BYE,1,5,5,5
+after,to_server,KEY_EXCHANGE,1,101,101,101
+after,to_client,KEY_EXCHANGE,1,101,101,101
+after,to_server,ENCRYPTED,88,6389,34,83
+after,to_client,ENCRYPTED,70,6266,48,125
+tamper,to_server,KEY_EXCHANGE,1,101,101,101
+tamper,to_client,KEY_EXCHANGE,1,101,101,101
+tamper,to_server,ENCRYPTED,74,5362,34,83
+tamper,to_client,ENCRYPTED,61,5352,48,125

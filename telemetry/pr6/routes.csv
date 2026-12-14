@@ -1,0 +1,7 @@
+run,client,route,attempt,status,rtt_ms,loss_pct,handshake_ms,dash_reply_ms,pin_verified,source
+direct,android,direct_vps,1,connected,56,0,98,,1,android-direct-crypto.png
+vps,android,playit_vps,1,timeout,250,0,1796,,0,android-vps-link.png+android-vps-timeout.png
+vps,android,playit_vps,2,connected,237,0.8,255,288,0,android-vps-crypto.png+android-vps-dash.png
+android,android,playit_pc,1,connected,989,0,3648,,0,android-first.png+android-log.png
+android,android,playit_pc,2,connected,326,0,339,425,0,android-log.png
+playit,netbots,playit_pc,1,connected,354,,411,,1,playit-remote.txt

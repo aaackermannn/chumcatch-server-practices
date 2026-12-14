@@ -1,0 +1,4 @@
+run,packets,to_server,to_client,udp_payload_bytes,ipv4_bytes,marker_packets,key_exchange,encrypted
+before,163,90,73,8264,12828,4,0,0
+after,160,89,71,12857,17337,0,2,158
+tamper,137,75,62,10916,14752,0,2,135
