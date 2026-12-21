@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>chumcatch-directory</AssemblyName>
+    <RootNamespace>ChumCatch.Directory</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SessionInfo, SessionFilter and SessionContract are shared with the game client. -->
+    <ProjectReference Include="..\ChumCatch.Net\ChumCatch.Net.csproj" />
+  </ItemGroup>
+</Project>

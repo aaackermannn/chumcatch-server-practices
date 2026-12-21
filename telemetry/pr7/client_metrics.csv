@@ -1,0 +1,5 @@
+client,state,ping_ms,loss_pct,dash_reaction_ms,server_confirm_ms,corrections,notes,evidence
+Samsung Galaxy S20 FE (ggg#2),InGame,23,0,,,,joined via session directory; list showed 1/4 before join,screens/03-phone-joined-ingame.png
+Unity editor (Ловец FC1F#1),"InGame, dash response",36,3.5,0,36,0,"stamina 85 after dash, cooldown 0.3 s; server log DASH accepted input=6721",screens/07-editor-dash-response.png
+Unity editor after phone closed,"InGame, 1 player",37,2.5,,,,room count 1; server log DASH accepted input=8989 stamina=60,screens/08-editor-after-phone-closed.png; evidence/server/realtime.log
+Unity editor after rejoin,"InGame, player #3",,,,,,new encrypted session key efb8230a; occupancy 1/4,screens/10-editor-rejoin-ingame.png; evidence/server/realtime.log

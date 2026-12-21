@@ -1,0 +1,93 @@
+# Chum Catch real-time server and session directory for practice 7.
+# Run from anywhere with:
+#   docker compose --env-file /opt/chumcatch/chumcatch.env -f /opt/chumcatch/compose.yaml up -d
+# Images are built locally (or in CI) and loaded on the VPS; compose does not build unless --build is passed.
+name: chumcatch
+
+services:
+  directory:
+    image: chumcatch-directory:pr7
+    build:
+      context: ../..
+      dockerfile: Server/deploy/Dockerfile
+      target: directory
+    restart: unless-stopped
+    environment:
+      CHUMCATCH_DIRECTORY_TOKEN: ${DIRECTORY_TOKEN:?set DIRECTORY_TOKEN in the env file}
+    command: ["--port", "8080", "--ttl", "15"]
+    ports:
+      - "8080:8080/tcp"
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  realtime:
+    image: chumcatch-realtime:pr7
+    build:
+      context: ../..
+      dockerfile: Server/deploy/Dockerfile
+      target: realtime
+    restart: unless-stopped
+    depends_on:
+      - directory
+    environment:
+      # The publisher reads the write token from here, so it never shows in the process command line.
+      CHUMCATCH_DIRECTORY_TOKEN: ${DIRECTORY_TOKEN:?set DIRECTORY_TOKEN in the env file}
+    command:
+      - "--port"
+      - "9000"
+      - "--crypto"
+      - "required"
+      - "--identity"
+      - "/var/lib/chumcatch/identity.key"
+      - "--max-players"
+      - "4"
+      - "--directory-url"
+      - "http://directory:8080"
+      - "--advertise-host"
+      - "${ADVERTISE_HOST:?set ADVERTISE_HOST in the env file}"
+      - "--advertise-port"
+      - "9000"
+      - "--session-name"
+      - "${SESSION_NAME:-Chum Catch room}"
+      - "--map-name"
+      - "World"
+      - "--game-mode"
+      - "Explore"
+      - "--build-id"
+      - "pr7-1"
+      - "--project-tag"
+      - "ChumCatch"
+      - "--heartbeat-ms"
+      - "1000"
+    volumes:
+      # The long-term server key lives on the host (owned by uid 10001), so the pinned key survives restarts.
+      - /var/lib/chumcatch:/var/lib/chumcatch
+    ports:
+      - "9000:9000/udp"
+    stop_grace_period: 8s
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

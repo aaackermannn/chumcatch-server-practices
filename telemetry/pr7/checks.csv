@@ -1,0 +1,11 @@
+check,where,result,evidence
+search_and_join,"Samsung Galaxy S20 FE, Wi-Fi","room found, World/Explore 1/4, joined, 23 ms, InGame",screens/01-phone-sessions-idle.png; screens/02-phone-search-results-1of4.png; screens/03-phone-joined-ingame.png
+two_clients_see_each_other,phone + Unity editor,"phone sees Ловец FC1F, editor sees ggg; occupancy 2/4",screens/04-phone-sees-editor.png; screens/06-editor-sees-phone.png; evidence/server/realtime.log
+server_authoritative_dash,VPS log + editor Lab tab,DASH accepted input=6721 stamina=60; server confirm 36 ms; corrections 0,screens/07-editor-dash-response.png; evidence/server/realtime.log
+close_one_client,phone force-stopped,after 10 s timeout players=1; editor kept room 1 player; dash input=8989 accepted,screens/08-editor-after-phone-closed.png; evidence/server/realtime.log
+repeat_search_and_join,Unity editor without restart,"Leave -> Search -> Join: InGame, key efb8230a, player #3",screens/09-editor-search-again.png; screens/10-editor-rejoin-ingame.png; evidence/server/realtime.log
+directory_unavailable,"Unity editor, http://127.0.0.1:9",Error: Directory unavailable; connect string dash; search works again after restoring URL,screens/11-editor-directory-unavailable.png
+graceful_stop,VPS docker compose stop realtime,"DELETE 204, session removed from directory, sessions empty; start registers new session",evidence/server/lifecycle-and-recovery.txt; evidence/server/directory-events.log
+directory_restart,VPS docker restart directory,PUT 404 -> registering again -> POST 201; game server kept running,evidence/server/lifecycle-and-recovery.txt; evidence/server/realtime.log
+crash_recovery,VPS kill -9 server process,Docker restarted container restartCount=1; new session chumcatch-09814a9d; old record expired by TTL 15 s,evidence/server/crash-recovery.txt
+write_auth,VPS HTTP directory,POST/DELETE without or with wrong token -> 401; GET unknown -> 404; record unchanged,evidence/server/lifecycle-and-recovery.txt

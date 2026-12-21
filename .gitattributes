@@ -1,2 +1,4 @@
 Docs/PR6.pdf binary
 telemetry/pr6/*.csv text eol=lf
+Docs/PR7.pdf binary
+telemetry/pr7/*.csv text eol=lf

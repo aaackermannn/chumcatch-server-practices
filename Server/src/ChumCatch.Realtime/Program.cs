@@ -5,24 +5,31 @@ using System.IO;
 using System.Collections.Generic;
 using System.Threading;
 using ChumCatch.Net;
+using ChumCatch.Net.Sessions;
 using ChumCatch.Realtime.Replication;
 using ChumCatch.Realtime.Security;
+using ChumCatch.Realtime.Sessions;
 
 namespace ChumCatch.Realtime
 {
     /// <summary>
     /// chumcatch-realtime [--port 9000] [--send-rate 20] [--origin lat,lng]
     ///                    [--lag ms] [--in-lag ms] [--lag-variance ms] [--loss %] [--in-loss %]
-    ///                    [--world-seed n] [--chums n] [--altars n] [--craters n]
+    ///                    [--world-seed n] [--chums n] [--altars n] [--craters n] [--max-players n]
     ///                    [--profile report.md] [--profile-seconds 60] [--profile-warmup 5] [--profile-players 1] [--profile-exit]
     ///                    [--crypto off|optional|required] [--identity key-file]
+    ///                    [--directory-url http://host:8080] [--directory-token token] [--session-id id] [--session-name name]
+    ///                    [--map-name World] [--game-mode Explore] [--build-id pr7-1] [--project-tag ChumCatch]
+    ///                    [--advertise-host host] [--advertise-port 9000] [--heartbeat-ms 2000]
     /// chumcatch-realtime --bench [--bench-players 8] [--bench-seconds 20] [--bench-lag 40] [--bench-loss 2] [--profile table.md]
-    /// Runs the real-time room on UDP until stopped (Ctrl+C or SIGTERM from systemd). The --lag/--loss options make
+    /// Runs the real-time room on UDP until stopped (Ctrl+C or SIGTERM from systemd or Docker). The --lag/--loss options make
     /// the server's own side of the network worse, for experiments without touching the clients. --profile writes
     /// the network profile (bytes by packet type, object kind, field and replication flags) once enough players
     /// have been in the room for the warm-up and the given time; with --profile-exit the server then stops.
     /// --crypto sets the encryption of practice 6 (optional by default); --identity keeps the server's long-term key in
     /// a file (made on the first run, readable by the owner only) so clients can pin its public half.
+    /// --directory-url publishes the room as a session of practice 7: registered at start, renewed with occupancy on
+    /// --heartbeat-ms, deleted on a clean stop. --directory-token falls back to CHUMCATCH_DIRECTORY_TOKEN.
     /// </summary>
     public static class Program
     {
@@ -37,6 +44,13 @@ namespace ChumCatch.Realtime
             bool bench = false;
             var benchSettings = new ReplicationBench.Settings();
             string identityPath = null;
+            string directoryUrl = null;
+            string directoryToken = Environment.GetEnvironmentVariable("CHUMCATCH_DIRECTORY_TOKEN");
+            string sessionId = null, sessionName = "Chum Catch room";
+            string mapName = SessionContract.MapName, gameMode = SessionContract.GameMode;
+            string buildId = SessionContract.BuildId, projectTag = SessionContract.ProjectTag;
+            string advertiseHost = null;
+            int advertisePort = 0, heartbeatMs = 2000;
             try
             {
                 for (int i = 0; i < args.Length; i++)
@@ -67,6 +81,18 @@ namespace ChumCatch.Realtime
                         case "--profile-exit": profileExit = true; break;
                         case "--crypto": options.Crypto = Enum.Parse<CryptoPolicy>(Next(), ignoreCase: true); break;
                         case "--identity": identityPath = Next(); break;
+                        case "--max-players": options.MaxPlayers = int.Parse(Next(), CultureInfo.InvariantCulture); break;
+                        case "--directory-url": directoryUrl = Next(); break;
+                        case "--directory-token": directoryToken = Next(); break;
+                        case "--session-id": sessionId = Next(); break;
+                        case "--session-name": sessionName = Next(); break;
+                        case "--map-name": mapName = Next(); break;
+                        case "--game-mode": gameMode = Next(); break;
+                        case "--build-id": buildId = Next(); break;
+                        case "--project-tag": projectTag = Next(); break;
+                        case "--advertise-host": advertiseHost = Next(); break;
+                        case "--advertise-port": advertisePort = int.Parse(Next(), CultureInfo.InvariantCulture); break;
+                        case "--heartbeat-ms": heartbeatMs = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                         case "--bench": bench = true; break;
                         case "--bench-players": benchSettings.Players = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                         case "--bench-seconds": benchSettings.Seconds = double.Parse(Next(), CultureInfo.InvariantCulture); break;
@@ -75,9 +101,12 @@ namespace ChumCatch.Realtime
                         case "-h":
                         case "--help":
                             Console.WriteLine("chumcatch-realtime [--port 9000] [--send-rate 20] [--origin lat,lng] [--lag ms] [--in-lag ms] [--lag-variance ms] [--loss %] [--in-loss %]\n" +
-                                              "                   [--world-seed n] [--chums n] [--altars n] [--craters n]\n" +
+                                              "                   [--world-seed n] [--chums n] [--altars n] [--craters n] [--max-players n]\n" +
                                               "                   [--profile report.md] [--profile-seconds 60] [--profile-warmup 5] [--profile-players 1] [--profile-exit]\n" +
-                                              "                   [--crypto off|optional|required] [--identity key-file]");
+                                              "                   [--crypto off|optional|required] [--identity key-file]\n" +
+                                              "                   [--directory-url http://host:8080] [--directory-token token] [--session-id id] [--session-name name]\n" +
+                                              "                   [--map-name World] [--game-mode Explore] [--build-id pr7-1] [--project-tag ChumCatch]\n" +
+                                              "                   [--advertise-host host] [--advertise-port 9000] [--heartbeat-ms 2000]");
                             return 0;
                         default: throw new ArgumentException($"unknown option {args[i]}");
                     }
@@ -90,6 +119,35 @@ namespace ChumCatch.Realtime
             }
 
             if (bench) return Bench(benchSettings, options.WorldSeed, profilePath);
+            if (options.MaxPlayers < 1 || options.MaxPlayers > 256)
+            {
+                Console.Error.WriteLine("--max-players must be 1..256");
+                return 2;
+            }
+            if (directoryUrl != null)
+            {
+                if (string.IsNullOrWhiteSpace(advertiseHost))
+                {
+                    Console.Error.WriteLine("--directory-url needs --advertise-host (the external address clients connect to)");
+                    return 2;
+                }
+                if (advertisePort == 0) advertisePort = options.Port;
+                if (advertisePort < 1 || advertisePort > 65535)
+                {
+                    Console.Error.WriteLine("--advertise-port must be 1..65535");
+                    return 2;
+                }
+                if (string.IsNullOrEmpty(directoryToken))
+                {
+                    Console.Error.WriteLine("--directory-url needs --directory-token or CHUMCATCH_DIRECTORY_TOKEN");
+                    return 2;
+                }
+                if (heartbeatMs < 100 || heartbeatMs > 60000)
+                {
+                    Console.Error.WriteLine("--heartbeat-ms must be 100..60000");
+                    return 2;
+                }
+            }
             if (identityPath != null)
             {
                 try
@@ -113,7 +171,40 @@ namespace ChumCatch.Realtime
                 Log($"server public key (pin it in the client): {server.Security.Identity.PublicHex}" +
                     (identityPath == null ? " — a new one for this run only (no --identity)" : ""));
             Log($"Chum Catch real-time server on UDP {options.Port}, protocol {NetProtocol.Version}, " +
-                $"{options.Rules.TickRate} steps/s, {options.SendRate} states/s" + (emulation.Enabled ? $", emulation {emulation}" : ""));
+                $"{options.Rules.TickRate} steps/s, {options.SendRate} states/s, max {options.MaxPlayers} players" +
+                (emulation.Enabled ? $", emulation {emulation}" : ""));
+
+            SessionPublisher publisher = null;
+            if (directoryUrl != null)
+            {
+                var template = new SessionInfo
+                {
+                    Id = string.IsNullOrWhiteSpace(sessionId) ? "chumcatch-" + Guid.NewGuid().ToString("N").Substring(0, 8) : sessionId,
+                    Name = sessionName,
+                    ProjectTag = projectTag,
+                    BuildId = buildId,
+                    MapName = mapName,
+                    GameMode = gameMode,
+                    MaxPlayers = options.MaxPlayers,
+                    Players = 0,
+                    Host = advertiseHost,
+                    Port = advertisePort,
+                    ServerKey = options.Crypto == CryptoPolicy.Off ? null : server.Security.Identity.PublicHex,
+                    Version = SessionContract.Version,
+                };
+                try
+                {
+                    publisher = new SessionPublisher(directoryUrl, directoryToken, template, () => server.PlayerCount,
+                        heartbeatMs, Log);
+                    publisher.Start();
+                }
+                catch (ArgumentException e)
+                {
+                    Console.Error.WriteLine($"directory publishing: {e.Message}");
+                    transport.Dispose();
+                    return 2;
+                }
+            }
 
             using var stop = new CancellationTokenSource();
             Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
@@ -123,6 +214,15 @@ namespace ChumCatch.Realtime
                 try { stop.Cancel(); }
                 catch (ObjectDisposedException) { }
             };
+            using var sigterm = OperatingSystem.IsWindows()
+                ? null
+                : System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGTERM,
+                    ctx =>
+                    {
+                        ctx.Cancel = true;
+                        try { stop.Cancel(); }
+                        catch (ObjectDisposedException) { }
+                    });
 
             double profileFrom = double.NaN;
             bool profiling = false;
@@ -154,6 +254,12 @@ namespace ChumCatch.Realtime
                     }
                 }
                 Thread.Sleep(2);
+            }
+            if (publisher != null)
+            {
+                try { publisher.StopAsync().Wait(TimeSpan.FromSeconds(5)); }
+                catch (AggregateException) { }
+                publisher.Dispose();
             }
             Log("stopped");
             transport.Dispose();

@@ -1,0 +1,3 @@
+suite,command,total,passed,failed,skipped,result,evidence
+.NET server tests,dotnet build Server/tests/ChumCatch.Realtime.Tests; NUnit runner,84,84,0,0,Passed 84 Failed 0 Skipped 0,evidence/tests-server.txt
+Unity EditMode SessionTests,.claude/utest.sh EditMode ChumCatch.Net.Tests.SessionTests,17,17,0,0,status: completed | total 17 passed 17 failed 0 skipped 0 | 3.25 s,evidence/tests-unity-sessions.txt

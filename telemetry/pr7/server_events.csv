@@ -1,0 +1,9 @@
+time_utc,event,players,occupancy,detail,source
+20:20:01.049,session_deleted_on_stop,0,0/4,DELETE /sessions/chumcatch-09814a9d -> 204; session removed from directory; stopped,directory.log; realtime.log
+20:20:03.150,session_registered_after_start,0,0/4,POST /sessions -> 201; id=chumcatch-edead6ac; build=pr7-1,directory.log; realtime.log
+20:21:40.409,editor_joined,1,1/4,Ловец FC1F#1; sealed key=a3555586; spawn=NearOthers,realtime.log
+20:23:32.987,phone_joined,2,2/4,ggg#2; sealed key=6e68038b; spawn=Here,realtime.log
+20:25:24.471,dash_accepted,2,2/4,Ловец FC1F#1; input=6721; stamina=60,realtime.log
+20:25:54.718,phone_timed_out,1,1/4,ggg#2 timed out; editor continued; dash input=8989 accepted at 20:26:40.056,realtime.log
+20:26:56.106,editor_left,0,0/4,Ловец FC1F#1 left; occupancy 0/4,realtime.log
+20:27:15.895,editor_rejoined,1,1/4,Ловец FC1F#3; sealed key=efb8230a; spawn=NearOthers,realtime.log

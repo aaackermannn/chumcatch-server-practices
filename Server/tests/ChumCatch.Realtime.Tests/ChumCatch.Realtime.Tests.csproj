@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ChumCatch.Realtime\ChumCatch.Realtime.csproj" />
+    <ProjectReference Include="..\..\src\ChumCatch.Directory\ChumCatch.Directory.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
